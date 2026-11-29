@@ -1,0 +1,510 @@
+/* ==========================================================================
+   GOALLINE -- standings & top scorers page
+   Loaded after style.css, which supplies the design tokens and chrome.
+   ========================================================================== */
+
+.tables-page {
+  padding-block: 26px 60px;
+}
+
+/* -------------------------------- hero ---------------------------------- */
+
+.tables-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tables-hero h1 {
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.tables-hero p {
+  margin: 7px 0 0;
+  max-width: 64ch;
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+.tables-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tables-meta .meta {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+/* ---------------------------- competition tabs -------------------------- */
+
+.comp-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 16px 2px;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.comp-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+
+.comp-tab:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.comp-tab img,
+.comp-tab .tab-fallback {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+/* League marks are white-on-transparent (e.g. the Champions League ball),
+   so they sit on a dark plate that stays legible in both themes. */
+.comp-tab img {
+  padding: 2px;
+  border-radius: 50%;
+  background: #0b1220;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+
+.comp-tab .tab-fallback {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: .58rem;
+  font-weight: 700;
+}
+
+.comp-tab .tab-code {
+  color: var(--muted);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .7px;
+}
+
+.comp-tab.active {
+  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  color: var(--text);
+}
+
+.comp-tab.active .tab-code {
+  color: var(--brand);
+}
+
+.tables-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.tables-note[hidden] {
+  display: none;
+}
+
+.tables-note.is-error {
+  border-color: color-mix(in srgb, var(--live) 45%, var(--line));
+}
+
+/* ------------------------------ layout ---------------------------------- */
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.panel-head h2 {
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+
+.panel-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+.panel-badge {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+
+.panel-empty {
+  margin: 0;
+  padding: 26px 16px;
+  color: var(--muted);
+  font-size: .85rem;
+  text-align: center;
+}
+
+/* ------------------------------ standings ------------------------------- */
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.standings-table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings-table th {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.standings-table th:nth-child(2) {
+  text-align: left;
+  padding-inline-start: 14px;
+}
+
+.standings-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  text-align: center;
+}
+
+.standings-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.standings-table tbody tr:hover {
+  background: color-mix(in srgb, var(--brand) 6%, transparent);
+}
+
+.standings-table .pos {
+  width: 38px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.standings-table .pos.is-top {
+  color: var(--brand);
+}
+
+.standings-table .pos.is-relegation {
+  color: var(--live);
+}
+
+.standings-table .cell-team {
+  min-width: 190px;
+  padding-inline-start: 14px;
+  text-align: left;
+}
+
+.table-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.table-team .t-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.t-crest {
+  position: relative;
+  flex: 0 0 auto;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-head);
+  font-size: .56rem;
+  font-weight: 700;
+}
+
+.t-crest img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.standings-table .pts {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.standings-table .is-loading td {
+  padding: 28px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.table-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.table-legend[hidden] {
+  display: none;
+}
+
+.table-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.legend-dot.is-relegation {
+  background: var(--live);
+}
+
+/* ------------------------------ scorers --------------------------------- */
+
+.scorers {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.scorer {
+  display: grid;
+  grid-template-columns: 24px 42px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+
+.scorer:last-child {
+  border-bottom: 0;
+}
+
+.scorer:hover {
+  background: color-mix(in srgb, var(--brand) 6%, transparent);
+}
+
+.scorer .rank {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.scorer:nth-child(-n+3) .rank {
+  color: var(--brand);
+}
+
+.p-photo {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-head);
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.p-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scorer-info {
+  min-width: 0;
+}
+
+.scorer-info b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.scorer-info small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: .73rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scorer-info .t-crest {
+  width: 16px;
+  height: 16px;
+}
+
+.scorer-info .t-crest img {
+  padding: 1px;
+}
+
+.scorer-goals {
+  text-align: right;
+}
+
+.scorer-goals b {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.scorer-goals small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+/* ------------------------------ responsive ------------------------------ */
+
+@media (max-width: 980px) {
+  .tables-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .scorers-panel .scorers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scorer:nth-child(odd) {
+    border-inline-end: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 680px) {
+  .tables-meta {
+    align-items: flex-start;
+  }
+
+  .standings-table {
+    min-width: 0;
+  }
+
+  .standings-table .cell-team {
+    min-width: 132px;
+  }
+
+  .standings-table .col-optional {
+    display: none;
+  }
+
+  .scorers-panel .scorers {
+    display: block;
+  }
+
+  .scorer:nth-child(odd) {
+    border-inline-end: 0;
+  }
+}

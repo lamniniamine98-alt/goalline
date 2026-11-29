@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="stylesheet" href="assets/css/ticker.css?v=3">
 </head>
 <body>
 
@@ -32,6 +33,15 @@
     </div>
   </div>
 </header>
+
+<aside class="goal-strip" id="goal-strip" aria-label="Live goals and scores" hidden>
+  <div class="wrap">
+    <span class="gs-label"><span class="gs-dot" aria-hidden="true"></span><span id="gs-label-text">Live</span></span>
+    <div class="gs-track" id="goal-strip-track"></div>
+    <a class="gs-more" href="live.html" id="gs-more">All scores</a>
+    <span class="visually-hidden" id="goal-strip-live" role="status"></span>
+  </div>
+</aside>
 
 <main class="wrap">
 
@@ -80,9 +90,14 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/utils.js"></script>
-<script src="assets/js/articles.js"></script>
-<script src="assets/js/main.js"></script>
+<div class="goal-toasts" id="goal-toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="assets/js/i18n.js?v=2"></script>
+<script src="assets/js/utils.js?v=2"></script>
+<script src="assets/js/live-data.js?v=2"></script>
+<script src="assets/js/goal-alerts.js?v=2"></script>
+<script src="assets/js/articles.js?v=2"></script>
+<script src="assets/js/main.js?v=2"></script>
+<script src="assets/js/ticker.js?v=2"></script>
 </body>
 </html>

@@ -1,0 +1,172 @@
+/* ==========================================================================
+   GOALLINE -- homepage live goal ticker
+   Loaded after style.css, which supplies the design tokens and chrome.
+   ========================================================================== */
+
+.goal-strip {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+.goal-strip[hidden] {
+  display: none;
+}
+
+.goal-strip .wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding-block: 5px;
+}
+
+.gs-label {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--live) 16%, var(--surface));
+  color: #ff8f98;
+  font-family: var(--font-head);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.gs-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: gsPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes gsPulse {
+  50% { opacity: .35; transform: scale(.8); }
+}
+
+.gs-track {
+  flex: 1;
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gs-track::-webkit-scrollbar {
+  display: none;
+}
+
+.gs-item {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.gs-item:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+}
+
+.gs-item b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-item small {
+  color: var(--muted);
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-comp {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  color: var(--brand);
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+}
+
+.gs-item.is-goal {
+  border-color: color-mix(in srgb, var(--brand-2) 55%, var(--line));
+  background: color-mix(in srgb, var(--brand-2) 12%, var(--surface-2));
+}
+
+.gs-tag {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--brand-2);
+  color: #04220f;
+  font-family: var(--font-head);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+
+.gs-item.is-new {
+  animation: gsIn .4s ease-out;
+}
+
+@keyframes gsIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.gs-more {
+  flex: 0 0 auto;
+  color: var(--brand);
+  font-size: .76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gs-more:hover {
+  text-decoration: underline;
+}
+
+/* The brand cyan is too light on a white page, so darken these accents. */
+[data-theme="light"] .gs-more,
+[data-theme="light"] .gs-comp {
+  color: #0b5b72;
+}
+
+[data-theme="light"] .gs-comp {
+  background: rgba(14, 116, 144, .12);
+}
+
+[data-theme="light"] .gs-label {
+  color: #b3122a;
+}
+
+@media (max-width: 620px) {
+  .goal-strip .wrap {
+    gap: 10px;
+  }
+
+  .gs-more {
+    display: none;
+  }
+
+  .gs-label {
+    padding-inline: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-dot,
+  .gs-item.is-new {
+    animation: none;
+  }
+}

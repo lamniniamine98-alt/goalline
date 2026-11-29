@@ -31,17 +31,20 @@ function renderNav() {
   const items = [["All", t("navLatest")]].concat(
     cats.map((c) => [c, catLabel(c)])
   );
-  byId("nav").innerHTML = items
-    .map(([cat, label]) =>
-      `<a href="#news" data-cat="${escapeHtml(cat)}">${escapeHtml(label)}</a>`)
-    .join("");
+  byId("nav").innerHTML =
+    `<a href="live.html" class="nav-live">${escapeHtml(t("navLive"))}</a>` +
+    `<a href="standings.html">${escapeHtml(t("navStandings"))}</a>` +
+    items
+      .map(([cat, label]) =>
+        `<a href="#news" data-cat="${escapeHtml(cat)}">${escapeHtml(label)}</a>`)
+      .join("");
   markActiveNav();
 }
 
 function markActiveNav() {
   const cats = usedCategories();
   const keys = ["All"].concat(cats);
-  byId("nav").querySelectorAll("a").forEach((a, i) => {
+  byId("nav").querySelectorAll("a[data-cat]").forEach((a, i) => {
     a.classList.toggle("active", keys[i] === activeCategory);
   });
 }
@@ -83,7 +86,7 @@ function renderHero() {
       ${mediaHtml(a)}
       <div>
         <span class="tag" style="--accent:${accentFor(a)}">${escapeHtml(catLabel(a.category))}</span>
-        <h3>${escapeHtml(a.title)}</h3>
+        <h2>${escapeHtml(a.title)}</h2>
       </div>
     </a>`).join("");
 }

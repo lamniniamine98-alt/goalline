@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Football Standings &amp; Top Scorers â€” GoalLine</title>
+  <meta name="description"
+    content="Current league tables and leading goalscorers from the Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Botola Pro and the Champions League.">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2316a34a'/><circle cx='16' cy='16' r='7' fill='%23fff'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://imagecache.365scores.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=2">
+  <link rel="stylesheet" href="assets/css/tables.css?v=2">
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="wrap">
+      <span id="tagline"></span>
+      <span id="today"></span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html"><span class="ball"></span>GoalLine</a>
+      <nav class="main-nav" aria-label="Sections">
+        <a href="index.html">News</a>
+        <a href="live.html" class="nav-live">Live scores</a>
+        <a href="standings.html" class="nav-tables active" aria-current="page">Standings</a>
+      </nav>
+      <div class="tools">
+        <button class="icon-btn" id="theme" type="button"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap tables-page">
+
+    <section class="tables-hero">
+      <div>
+        <h1 id="tables-title">Standings &amp; top scorers</h1>
+        <p id="tables-intro"></p>
+      </div>
+      <div class="tables-meta">
+        <span id="tables-updated" class="meta"></span>
+        <button class="btn-ghost" id="tables-refresh" type="button">
+          <span class="ico" aria-hidden="true">&#8635;</span><span id="tables-refresh-label">Refresh</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="comp-tabs" id="comp-tabs" role="tablist" aria-label="Competition"></div>
+
+    <p class="tables-note" id="tables-note" hidden></p>
+
+    <div class="tables-grid">
+      <section class="panel standings-panel" aria-labelledby="standings-heading">
+        <header class="panel-head">
+          <div>
+            <h2 id="standings-heading">Standings</h2>
+            <span class="panel-sub" id="standings-sub"></span>
+          </div>
+          <span class="panel-badge" id="standings-season"></span>
+        </header>
+
+        <div class="table-scroll">
+          <table class="standings-table">
+            <caption class="visually-hidden" id="standings-caption">League standings</caption>
+            <thead>
+              <tr>
+                <th scope="col" id="th-pos">#</th>
+                <th scope="col" id="th-team">Team</th>
+                <th scope="col" id="th-played">P</th>
+                <th scope="col" id="th-won">W</th>
+                <th scope="col" id="th-drawn">D</th>
+                <th scope="col" id="th-lost">L</th>
+                <th scope="col" id="th-gf">GF</th>
+                <th scope="col" id="th-ga">GA</th>
+                <th scope="col" id="th-gd">GD</th>
+                <th scope="col" id="th-points">Pts</th>
+              </tr>
+            </thead>
+            <tbody id="standings-body"></tbody>
+          </table>
+        </div>
+        <div class="table-legend" id="standings-legend" hidden>
+          <span><i class="legend-dot is-top"></i><span id="legend-top"></span></span>
+          <span id="legend-drop-wrap"><i class="legend-dot is-relegation"></i><span id="legend-drop"></span></span>
+        </div>
+        <p class="panel-empty" id="standings-empty" hidden></p>
+      </section>
+
+      <aside class="panel scorers-panel" aria-labelledby="scorers-heading">
+        <header class="panel-head">
+          <div>
+            <h2 id="scorers-heading">Top scorers</h2>
+            <span class="panel-sub" id="scorers-sub"></span>
+          </div>
+        </header>
+        <ol class="scorers" id="scorers"></ol>
+        <p class="panel-empty" id="scorers-empty" hidden></p>
+      </aside>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <strong>GoalLine</strong> &mdash; <span id="footer-tagline"></span>.<br>
+        <span id="year"></span> &middot; <span id="footer-rights"></span>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html" id="footer-home">Home</a>
+        <a href="index.html#news" id="footer-latest">Latest</a>
+        <a href="#" id="footer-top">Back to top</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js?v=2"></script>
+  <script src="assets/js/utils.js?v=2"></script>
+  <script src="assets/js/live-data.js?v=2"></script>
+  <script src="assets/js/tables.js?v=2"></script>
+</body>
+
+</html>
