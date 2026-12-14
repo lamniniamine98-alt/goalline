@@ -33,7 +33,7 @@ const I18N = {
   /* live scores page */
   navLive: "Live scores",
   liveTitle: "Live football scores",
-  liveIntro: "Top five European leagues, the EFL Cup, Copa del Rey, Coppa Italia, DFB-Pokal, Botola Pro and the Champions League — scores, fixtures, line-ups and live minutes, refreshed automatically.",
+  liveIntro: "Top five European leagues, the Eredivisie, their domestic cups (EFL Cup, Copa del Rey, Coppa Italia, DFB-Pokal), Botola Pro, the CAF Champions League, the CAF Confederation Cup and the UEFA Champions League — scores, fixtures, line-ups and live minutes, refreshed automatically.",
   liveMetaTitle: "Live Football Scores — GoalLine",
   liveNow: "live now",
   liveNone: "No matches live right now",

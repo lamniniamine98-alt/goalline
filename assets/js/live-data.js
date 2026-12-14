@@ -6,8 +6,9 @@
    No key is needed and the endpoint sends `Access-Control-Allow-Origin: *`,
    so it works straight from the browser.
 
-   Competitions covered: top five European leagues, their domestic cups
-   (EFL Cup, Copa del Rey, Coppa Italia, DFB-Pokal), Botola Pro and the
+   Competitions covered: top five European leagues, the Eredivisie, their
+   domestic cups (EFL Cup, Copa del Rey, Coppa Italia, DFB-Pokal), Botola
+   Pro, the CAF Champions League, the CAF Confederation Cup and the UEFA
    Champions League. Requests are batched: one call loads a 25-day window,
    then the selected date (plus one day either side) is refreshed in the
    background.
@@ -23,7 +24,10 @@ const LIVE_COMPETITIONS = [
   { id: "bundesliga", name: "Bundesliga", short: "GER", accent: "#d20515", providerId: 25 },
   { id: "dfbpokal", name: "DFB-Pokal", short: "DFB", accent: "#f59e0b", providerId: 28, cup: true },
   { id: "ligue1", name: "Ligue 1", short: "FRA", accent: "#0f4c81", providerId: 35 },
+  { id: "eredivisie", name: "Eredivisie", short: "NED", accent: "#f97316", providerId: 57 },
   { id: "botola", name: "Botola Pro", short: "MAR", accent: "#c1272d", providerId: 557 },
+  { id: "cafcl", name: "CAF Champions League", short: "CAF", accent: "#0f766e", providerId: 624, cup: true },
+  { id: "cafconfed", name: "CAF Confederation Cup", short: "CAF", accent: "#0e7490", providerId: 627, cup: true },
   { id: "ucl", name: "UEFA Champions League", short: "UEFA", accent: "#1e3a8a", providerId: 572 }
 ];
 
@@ -554,8 +558,10 @@ async function getLeagueData(compId) {
     };
   }).sort((a, b) => a.position - b.position);
 
+  /* Some competitions send the tables as a plain array, others wrap them in
+     a `tables` property, so accept both shapes. */
   const athleteStats = (statsPayload.stats && statsPayload.stats.athletesStats) || {};
-  const statTables = athleteStats.tables || [];
+  const statTables = Array.isArray(athleteStats) ? athleteStats : (athleteStats.tables || []);
 
   /* The stats payload only lists the 20 teams around the leaders, so merge it
      with the full standings map for scorers from smaller clubs. */
