@@ -119,7 +119,7 @@
 }
 
 .comp-tab.active .tab-code {
-  color: var(--brand);
+  color: var(--brand-ink);
 }
 
 .tables-note {
@@ -257,7 +257,7 @@
 }
 
 .standings-table .pos.is-top {
-  color: var(--brand);
+  color: var(--brand-ink);
 }
 
 .standings-table .pos.is-relegation {
@@ -385,7 +385,7 @@
 }
 
 .scorer:nth-child(-n+3) .rank {
-  color: var(--brand);
+  color: var(--brand-ink);
 }
 
 .p-photo {

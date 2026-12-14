@@ -12,6 +12,7 @@
   --muted: #93a1bd;
   --brand: #22d3ee;
   --brand-2: #16a34a;
+  --brand-ink: #22d3ee;
   --accent: #22d3ee;
   --live: #ff5f6d;
   --radius: 14px;
@@ -30,6 +31,8 @@
   --line: #dde3ee;
   --text: #101828;
   --muted: #5c6a86;
+  /* Cyan is too light for text on white, so accents use a deeper shade. */
+  --brand-ink: #0b5b72;
   --shadow: 0 8px 24px rgba(16, 24, 40, .08);
   --live: #d92338;
 }
@@ -436,7 +439,7 @@ h1, h2, h3, h4 {
 
 .card h3 { font-size: 1.28rem; }
 
-.card h3 a:hover { color: var(--brand); }
+.card h3 a:hover { color: var(--brand-ink); }
 
 .card p {
   margin: 0;
@@ -564,7 +567,7 @@ h1, h2, h3, h4 {
 
 .breadcrumb .sep::before { content: "\2192"; }
 
-.breadcrumb a:hover { color: var(--brand); }
+.breadcrumb a:hover { color: var(--brand-ink); }
 
 .article-header { max-width: 780px; }
 
@@ -621,7 +624,7 @@ h1, h2, h3, h4 {
 
 .source-label { color: var(--text); font-weight: 600; }
 
-.source a { color: var(--brand); }
+.source a { color: var(--brand-ink); }
 
 .source a:hover { text-decoration: underline; }
 
@@ -649,7 +652,7 @@ h1, h2, h3, h4 {
   cursor: pointer;
 }
 
-.share button:hover { border-color: var(--brand); color: var(--brand); }
+.share button:hover { border-color: var(--brand); color: var(--brand-ink); }
 
 .related { margin-top: 46px; }
 
@@ -682,7 +685,7 @@ h1, h2, h3, h4 {
 
 .site-footer nav { display: flex; gap: 16px; flex-wrap: wrap; }
 
-.site-footer a:hover { color: var(--brand); }
+.site-footer a:hover { color: var(--brand-ink); }
 
 /* Two-column share row on narrow screens, otherwise it collides with byline */
 @media (max-width: 620px) {

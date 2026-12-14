@@ -409,6 +409,185 @@ function statsHtml(match) {
   return `<div class="stats">${body}</div>`;
 }
 
+/* -------------------------------- lineups ------------------------------- */
+
+function lineupName(player) {
+  return player.shortName || player.name || "\u2014";
+}
+
+/* The feed sends "Confirmed" once the teams are official and "NotConfirmed"
+   for the predicted XI published before kick-off. */
+function lineupStatusLabel(status) {
+  const key = String(status || "").toLowerCase();
+  if (key === "confirmed") return t("lineupConfirmed");
+  if (key === "notconfirmed" || key === "expected" || key === "predicted") {
+    return t("lineupExpected");
+  }
+  return status;
+}
+
+function lineupTeamHead(team, lineup) {
+  return `<div class="lt-team">
+    ${crestHtml(team)}
+    <span class="lt-name">${escapeHtml(team.name)}</span>
+    ${lineup && lineup.formation
+      ? `<span class="lt-formation">${escapeHtml(lineup.formation)}</span>`
+      : ""}
+  </div>`;
+}
+
+/* Two strikers can share the same pitch coordinates, which makes their names
+   collide. Nudge duplicates apart within their line, keeping real positions
+   everywhere else. */
+function spacedSides(players) {
+  const byLine = new Map();
+  players.forEach((player) => {
+    const list = byLine.get(player.line) || [];
+    list.push(player);
+    byLine.set(player.line, list);
+  });
+
+  const sides = new Map();
+  byLine.forEach((list) => {
+    const counts = new Map();
+    list.forEach((player) => {
+      const key = Math.round(player.side);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+
+    const seen = new Map();
+    list.forEach((player) => {
+      const key = Math.round(player.side);
+      const total = counts.get(key);
+      const index = seen.get(key) || 0;
+      seen.set(key, index + 1);
+      const shift = total > 1 ? (index - (total - 1) / 2) * 18 : 0;
+      sides.set(player.id, Math.max(4, Math.min(96, player.side + shift)));
+    });
+  });
+
+  return sides;
+}
+
+/* Both XIs on one pitch: home attacks to the right, away to the left.
+   Coordinates come from yardFormation, so the shape matches the real team. */
+function pitchDots(match) {
+  const home = match.lineups.home.starting;
+  const away = match.lineups.away.starting;
+  const maxLine = Math.max(2, home.concat(away)
+    .reduce((max, player) => Math.max(max, player.line || 1), 1));
+  const span = maxLine - 1;
+  const homeSides = spacedSides(home);
+  const awaySides = spacedSides(away);
+
+  const dot = (player, side, sideMap) => {
+    const progress = ((player.line || 1) - 1) / span;
+    const x = side === "home" ? 6 + progress * 38 : 94 - progress * 38;
+    const y = 8 + ((sideMap.get(player.id) || 50) / 100) * 84;
+    const label = `${player.jersey == null ? "" : player.jersey + " "}${lineupName(player)}`.trim();
+    return `<li class="pitch-player ${side}" style="--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%"
+      title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
+      <span class="pp-dot">${player.jersey == null ? "" : escapeHtml(player.jersey)}</span>
+      <span class="pp-name">${escapeHtml(lineupName(player))}</span>
+    </li>`;
+  };
+
+  return home.map((player) => dot(player, "home", homeSides)).join("")
+    + away.map((player) => dot(player, "away", awaySides)).join("");
+}
+
+function pitchHtml(match) {
+  const label = t("lineupPitch", {
+    home: match.home.name,
+    away: match.away.name,
+    homeFormation: match.lineups.home.formation || "\u2014",
+    awayFormation: match.lineups.away.formation || "\u2014"
+  });
+
+  return `<div class="pitch" role="group" aria-label="${escapeHtml(label)}">
+    <span class="pitch-half" aria-hidden="true"></span>
+    <span class="pitch-circle" aria-hidden="true"></span>
+    <span class="pitch-box left" aria-hidden="true"></span>
+    <span class="pitch-box right" aria-hidden="true"></span>
+    <ul class="pitch-players">${pitchDots(match)}</ul>
+  </div>`;
+}
+
+function lineupListHtml(lineup, team) {
+  const rows = lineup.starting.map((player) => `<li>
+      <span class="b-num">${player.jersey == null ? "" : escapeHtml(player.jersey)}</span>
+      <span class="b-name">${escapeHtml(player.name)}</span>
+      <span class="b-pos">${escapeHtml(player.position)}</span>
+    </li>`).join("");
+
+  return `<div class="lineup-list-col">
+    ${lineupTeamHead(team, lineup)}
+    <ul class="bench-list">${rows}</ul>
+  </div>`;
+}
+
+function benchHtml(lineup) {
+  if (!lineup) return "";
+
+  const rows = (players) => players.map((player) => `<li>
+      <span class="b-num">${player.jersey == null ? "" : escapeHtml(player.jersey)}</span>
+      <span class="b-name">${escapeHtml(lineupName(player))}</span>
+      <span class="b-pos">${escapeHtml(player.position)}</span>
+    </li>`).join("");
+
+  const coach = lineup.coaches.map((player) => player.name).join(", ");
+  const missing = lineup.missing.map((player) => lineupName(player)).join(", ");
+
+  return `<div class="bench-col">
+    ${lineup.starting.length ? `<details class="bench bench-xi">
+      <summary>${escapeHtml(t("startingXi"))} (${lineup.starting.length})</summary>
+      <ul class="bench-list">${rows(lineup.starting)}</ul>
+    </details>` : ""}
+    ${lineup.substitutes.length ? `<details class="bench">
+      <summary>${escapeHtml(t("substitutes"))} (${lineup.substitutes.length})</summary>
+      <ul class="bench-list">${rows(lineup.substitutes)}</ul>
+    </details>` : ""}
+    ${coach ? `<p class="bench-meta"><span>${escapeHtml(t("coach"))}</span>${escapeHtml(coach)}</p>` : ""}
+    ${missing ? `<p class="bench-meta is-out"><span>${escapeHtml(t("unavailable"))}</span>${escapeHtml(missing)}</p>` : ""}
+  </div>`;
+}
+
+function lineupsHtml(match) {
+  const home = match.lineups ? match.lineups.home : null;
+  const away = match.lineups ? match.lineups.away : null;
+  if (!home && !away) return "";
+
+  const status = (home && home.status) || (away && away.status) || "";
+  const statusLabel = lineupStatusLabel(status);
+  const bothReady = home && away
+    && home.starting.length >= 11 && away.starting.length >= 11
+    && home.starting.every((player) => player.line > 0)
+    && away.starting.every((player) => player.line > 0);
+
+  const body = bothReady
+    ? pitchHtml(match)
+    : `<div class="lineup-fallback">
+        ${home ? lineupListHtml(home, match.home) : ""}
+        ${away ? lineupListHtml(away, match.away) : ""}
+      </div>`;
+
+  return `<section class="detail-block lineups-block">
+    <div class="lineups-head">
+      <h2 class="detail-head">${escapeHtml(t("lineups"))}</h2>
+      ${statusLabel ? `<span class="lineup-status">${escapeHtml(statusLabel)}</span>` : ""}
+    </div>
+    <div class="lineup-teams">
+      ${lineupTeamHead(match.home, home)}
+      ${lineupTeamHead(match.away, away)}
+    </div>
+    ${body}
+    <div class="lineup-benches">
+      ${benchHtml(home)}
+      ${benchHtml(away)}
+    </div>
+  </section>`;
+}
+
 function detailHtml(match) {
   const comp = competitionById(match.compId);
   const title = [comp ? comp.name : "", match.round || ""].filter(Boolean).join(" \u00B7 ");
@@ -418,9 +597,11 @@ function detailHtml(match) {
     ${match.venue ? `<span>${escapeHtml(match.venue)}</span>` : ""}
   </div>`;
 
+  const lineups = lineupsHtml(match);
+
   if (match.status === "upcoming" || match.status === "postponed") {
     return `<div class="detail-inner">${meta}
-      <p class="detail-note">${escapeHtml(t("preMatchNote"))}</p>
+      ${lineups || `<p class="detail-note">${escapeHtml(t("preMatchNote"))}</p>`}
     </div>`;
   }
 
@@ -430,7 +611,7 @@ function detailHtml(match) {
 
   const stats = match.stats
     ? `<div class="detail-block">
-        <h4 class="detail-head">${escapeHtml(t("matchStats"))}</h4>
+        <h2 class="detail-head">${escapeHtml(t("matchStats"))}</h2>
         ${statsHtml(match)}
       </div>`
     : "";
@@ -439,11 +620,12 @@ function detailHtml(match) {
     ${meta}
     <div class="detail-cols">
       <div class="detail-block">
-        <h4 class="detail-head">${escapeHtml(t("matchEvents"))}</h4>
+        <h2 class="detail-head">${escapeHtml(t("matchEvents"))}</h2>
         ${timeline}
       </div>
       ${stats}
     </div>
+    ${lineups}
   </div>`;
 }
 
@@ -454,13 +636,15 @@ async function renderDetail(match, container) {
     const cachedAt = (typeof LIVE_DETAIL_AT !== "undefined" && LIVE_DETAIL_AT.get(match.apiId)) || 0;
     const stale = statusGroup(match) === "live" && Date.now() - cachedAt > LIVE_DETAIL_TTL;
 
-    if (!LIVE_DETAIL_CACHE.has(match.apiId) || stale) {
-      if (!LIVE_DETAIL_CACHE.has(match.apiId)) {
-        container.innerHTML = `<div class="detail-inner"><p class="detail-note">${escapeHtml(t("loadingEvents"))}</p></div>`;
-      }
-      await loadMatchDetail(match, stale);
-      if (live.openId !== match.id) return;
+    if (!LIVE_DETAIL_CACHE.has(match.apiId)) {
+      container.innerHTML = `<div class="detail-inner"><p class="detail-note">${escapeHtml(t("loadingEvents"))}</p></div>`;
     }
+
+    /* Always call this: when the cache is still fresh it re-applies the
+       cached events and line-ups to the match object, which is rebuilt on
+       every auto-refresh. */
+    await loadMatchDetail(match, stale);
+    if (live.openId !== match.id) return;
   }
 
   container.innerHTML = detailHtml(match);

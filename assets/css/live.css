@@ -173,13 +173,13 @@
 
 .btn-ghost:hover {
   border-color: var(--brand);
-  color: var(--brand);
+  color: var(--brand-ink);
 }
 
 .btn-ghost[aria-pressed="true"] {
   border-color: var(--brand);
   background: color-mix(in srgb, var(--brand) 12%, var(--surface));
-  color: var(--brand);
+  color: var(--brand-ink);
 }
 
 .btn-ghost .ico {
@@ -722,6 +722,290 @@
   background: var(--brand-2);
 }
 
+/* ------------------------------- lineups -------------------------------- */
+
+.lineups-block {
+  padding-top: 4px;
+}
+
+.lineups-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.lineups-head .detail-head {
+  margin-bottom: 0;
+}
+
+.lineup-status {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(74, 222, 128, .12);
+  color: #4ade80;
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+
+.lineup-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.lt-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lt-name {
+  overflow: hidden;
+  font-size: .88rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lt-formation {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.pitch {
+  position: relative;
+  height: 360px;
+  border: 1px solid color-mix(in srgb, var(--brand-2) 30%, var(--line));
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255, 255, 255, .035) 0 8.33%,
+      transparent 8.33% 16.66%),
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--brand-2) 16%, var(--surface-2)) 0 50%,
+      color-mix(in srgb, var(--brand) 9%, var(--surface-2)) 50% 100%);
+}
+
+[data-theme="light"] .pitch {
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(16, 24, 40, .035) 0 8.33%,
+      transparent 8.33% 16.66%),
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--brand-2) 12%, var(--surface-2)) 0 50%,
+      color-mix(in srgb, #0e7490 8%, var(--surface-2)) 50% 100%);
+}
+
+.pitch-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+.pitch-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 86px;
+  height: 86px;
+  transform: translate(-50%, -50%);
+  border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+  border-radius: 50%;
+}
+
+.pitch-box {
+  position: absolute;
+  top: 50%;
+  width: 52px;
+  height: 190px;
+  transform: translateY(-50%);
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.pitch-box.left {
+  left: 0;
+  border-left: 0;
+}
+
+.pitch-box.right {
+  right: 0;
+  border-right: 0;
+}
+
+.pitch-players {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pitch-player {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 64px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.pp-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(255, 255, 255, .8);
+  border-radius: 50%;
+  background: var(--brand-2);
+  color: #04220f;
+  font-size: .7rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .38);
+}
+
+.pitch-player.away .pp-dot {
+  background: var(--brand);
+  color: #04222b;
+}
+
+.pp-name {
+  max-width: 64px;
+  overflow: hidden;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  color: var(--text);
+  font-size: .6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineup-benches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-top: 12px;
+}
+
+.lineup-fallback {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.lineup-list-col .lt-team {
+  margin-bottom: 6px;
+}
+
+/* The starting XI list is only shown on narrow screens, where the pitch
+   displays shirt numbers without names. */
+.bench-xi {
+  display: none;
+}
+
+.bench summary {
+  padding: 6px 0;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .3px;
+  cursor: pointer;
+}
+
+.bench summary:hover {
+  color: var(--text);
+}
+
+.bench-list {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bench-list li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: .8rem;
+}
+
+.b-num {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.b-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.b-pos {
+  color: var(--muted);
+  font-size: .68rem;
+  white-space: nowrap;
+}
+
+.bench-meta {
+  margin: 6px 0 0;
+  color: var(--text);
+  font-size: .78rem;
+}
+
+.bench-meta span {
+  margin-right: 6px;
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+}
+
+.bench-meta.is-out {
+  color: var(--muted);
+}
+
+[data-theme="light"] .lineup-status {
+  background: rgba(22, 163, 74, .12);
+  color: #15803d;
+}
+
 /* ------------------------------ skeleton -------------------------------- */
 
 .skeleton {
@@ -796,6 +1080,35 @@
   .timeline-item {
     grid-template-columns: 34px 22px minmax(0, 1fr);
   }
+
+  .pitch {
+    height: 300px;
+  }
+
+  .pitch-box {
+    width: 40px;
+    height: 160px;
+  }
+
+  .pitch-circle {
+    width: 70px;
+    height: 70px;
+  }
+
+  .pitch-player {
+    width: 56px;
+  }
+
+  .pp-name {
+    max-width: 56px;
+    font-size: .55rem;
+  }
+
+  .pp-dot {
+    width: 23px;
+    height: 23px;
+    font-size: .64rem;
+  }
 }
 
 @media (max-width: 520px) {
@@ -827,6 +1140,42 @@
   .btn-ghost {
     flex: 1;
     justify-content: center;
+  }
+
+  .lineup-benches,
+  .lineup-fallback {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .lineup-teams {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .pitch {
+    height: 280px;
+  }
+
+  /* There is no room for names on a phone-sized pitch, so the shirt numbers
+     carry the shape and the full XI moves into the list below. */
+  .pp-name {
+    display: none;
+  }
+
+  .pitch-player {
+    width: 30px;
+  }
+
+  .pp-dot {
+    width: 22px;
+    height: 22px;
+    font-size: .62rem;
+  }
+
+  .bench-xi {
+    display: block;
   }
 }
 

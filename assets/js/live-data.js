@@ -6,16 +6,22 @@
    No key is needed and the endpoint sends `Access-Control-Allow-Origin: *`,
    so it works straight from the browser.
 
-   Competitions covered: top five European leagues, Botola Pro, Champions
-   League. Requests are batched: one call loads a 25-day window, then the
-   selected date (plus one day either side) is refreshed in the background.
+   Competitions covered: top five European leagues, their domestic cups
+   (EFL Cup, Copa del Rey, Coppa Italia, DFB-Pokal), Botola Pro and the
+   Champions League. Requests are batched: one call loads a 25-day window,
+   then the selected date (plus one day either side) is refreshed in the
+   background.
    ========================================================================== */
 
 const LIVE_COMPETITIONS = [
   { id: "pl", name: "Premier League", short: "ENG", accent: "#5b2c83", providerId: 7 },
+  { id: "eflcup", name: "EFL Cup", short: "EFL", accent: "#7c3aed", providerId: 9, cup: true },
   { id: "laliga", name: "La Liga", short: "ESP", accent: "#c8102e", providerId: 11 },
+  { id: "copadelrey", name: "Copa del Rey", short: "CDR", accent: "#e11d48", providerId: 13, cup: true },
   { id: "seriea", name: "Serie A", short: "ITA", accent: "#0066b2", providerId: 17 },
+  { id: "coppaitalia", name: "Coppa Italia", short: "CI", accent: "#2563eb", providerId: 20, cup: true },
   { id: "bundesliga", name: "Bundesliga", short: "GER", accent: "#d20515", providerId: 25 },
+  { id: "dfbpokal", name: "DFB-Pokal", short: "DFB", accent: "#f59e0b", providerId: 28, cup: true },
   { id: "ligue1", name: "Ligue 1", short: "FRA", accent: "#0f4c81", providerId: 35 },
   { id: "botola", name: "Botola Pro", short: "MAR", accent: "#c1272d", providerId: 557 },
   { id: "ucl", name: "UEFA Champions League", short: "UEFA", accent: "#1e3a8a", providerId: 572 }
@@ -322,8 +328,56 @@ async function getMatches(dateKey, options) {
   }
 }
 
-/* Events and venue live on a second endpoint, so they are only requested when
-   a match is opened. Results are cached and re-used for 30 seconds while live. */
+/* Events, line-ups and venue live on a second endpoint, so they are only
+   requested when a match is opened. Results are cached and re-used for 30
+   seconds while live. */
+
+/* A side's line-up: the XI, the bench, the coach and anyone unavailable.
+   Player names live in game.members, so they are resolved from there. */
+function lineupFrom(lineup, members, team) {
+  if (!lineup || !Array.isArray(lineup.members)) return null;
+
+  const players = lineup.members.map((entry) => {
+    const member = members.get(entry.id) || {};
+    const spot = entry.yardFormation || null;
+    const position = (entry.position && entry.position.name) || "";
+    let line = spot ? Number(spot.line) || 0 : 0;
+
+    /* Some competitions omit the pitch coordinates; fall back to the
+       position name so the line-up still renders as a list. */
+    if (!line) {
+      if (/goalkeeper/i.test(position)) line = 1;
+      else if (/defender/i.test(position)) line = 2;
+      else if (/midfielder/i.test(position)) line = 3;
+      else if (/attacker|forward/i.test(position)) line = 4;
+    }
+
+    const jersey = Number(member.jerseyNumber);
+
+    return {
+      id: entry.id,
+      name: member.name || member.shortName || "",
+      shortName: member.shortName || "",
+      jersey: Number.isFinite(jersey) && jersey > 0 ? jersey : null,
+      role: entry.statusText || "",
+      position,
+      line,
+      side: spot ? Math.max(0, Math.min(100, Number(spot.fieldSide) || 50)) : 50,
+      photo: member.athleteId ? playerPhotoUrl(member.athleteId, 64) : ""
+    };
+  }).filter((player) => player.name);
+
+  return {
+    team,
+    status: lineup.status || "",
+    formation: lineup.formation || "",
+    starting: players.filter((player) => player.role === "Starting"),
+    substitutes: players.filter((player) => player.role === "Substitute"),
+    missing: players.filter((player) => player.role === "Missing"),
+    coaches: players.filter((player) => player.role === "Management")
+  };
+}
+
 async function loadMatchDetail(match, force) {
   if (!match.apiMode) return match;
 
@@ -393,6 +447,10 @@ async function loadMatchDetail(match, force) {
 
     const patch = {
       events,
+      lineups: {
+        home: lineupFrom(game.homeCompetitor && game.homeCompetitor.lineups, members, match.home),
+        away: lineupFrom(game.awayCompetitor && game.awayCompetitor.lineups, members, match.away)
+      },
       venue: (game.venue && game.venue.name) || match.venue || "",
       round: game.roundName
         ? (game.roundName + (game.roundNum ? " " + game.roundNum : "")).trim()

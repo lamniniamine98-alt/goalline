@@ -5,6 +5,9 @@
 
 const TABLES_REFRESH_MS = 5 * 60 * 1000;
 
+/* Cup competitions have no league table, so they are left out of this page. */
+const TABLE_COMPETITIONS = LIVE_COMPETITIONS.filter((comp) => !comp.cup);
+
 const tables = {
   compId: "pl",
   data: null,
@@ -51,7 +54,7 @@ function playerInitials(name) {
 /* ------------------------------- render --------------------------------- */
 
 function renderTabs() {
-  byId("comp-tabs").innerHTML = LIVE_COMPETITIONS.map((comp) => {
+  byId("comp-tabs").innerHTML = TABLE_COMPETITIONS.map((comp) => {
     const active = comp.id === tables.compId;
     const logo = competitionLogoUrl(comp.providerId, 48);
     return `<button class="comp-tab${active ? " active" : ""}" type="button"
@@ -252,8 +255,16 @@ function setCompetition(compId) {
 function init() {
   const params = new URLSearchParams(window.location.search);
   const fromUrl = params.get("comp");
-  if (fromUrl && LIVE_COMPETITIONS.some((comp) => comp.id === fromUrl)) {
+  if (fromUrl && TABLE_COMPETITIONS.some((comp) => comp.id === fromUrl)) {
     tables.compId = fromUrl;
+  } else if (fromUrl) {
+    /* Old links may point at a cup, which has no table: fall back to the
+       league and fix the address bar so a refresh stays on the right page. */
+    const url = new URL(window.location.href);
+    url.searchParams.set("comp", tables.compId);
+    try {
+      history.replaceState(null, "", url);
+    } catch (e) {}
   }
 
   setText("tagline", t("tagline"));
