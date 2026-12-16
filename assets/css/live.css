@@ -404,6 +404,34 @@
   background: color-mix(in srgb, var(--brand) 9%, var(--surface-2));
 }
 
+/* ------------------------------ spotlight ------------------------------- */
+
+/* Barcelona and Maghreb de Fès matches get their own colours so they stand
+   out from the rest of the list. The colours themselves live in style.css. */
+.match.is-spotlight {
+  background: var(--spot-soft);
+  box-shadow: inset 4px 0 0 var(--spot);
+}
+
+/* No background fade: the list is rebuilt on every refresh, and the tint
+   should be there straight away rather than animating in. */
+.match.is-spotlight .match-row {
+  transition: none;
+}
+
+.match.is-spotlight .team.is-spot .team-name {
+  color: var(--spot-ink);
+  font-weight: 700;
+}
+
+.match.is-spotlight .match-row:hover {
+  background: color-mix(in srgb, var(--spot) 12%, var(--surface));
+}
+
+.match.is-spotlight.is-open .match-row {
+  background: color-mix(in srgb, var(--spot) 18%, var(--surface));
+}
+
 .m-status {
   display: flex;
   align-items: center;

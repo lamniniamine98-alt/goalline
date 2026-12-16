@@ -38,7 +38,8 @@ function alertMeta(alert) {
 }
 
 function alertItemHtml(alert) {
-  return `<a class="gs-item is-goal${alert.fresh ? " is-new" : ""}" href="live.html"
+  const spot = spotlightFor(alert.homeName) || spotlightFor(alert.awayName);
+  return `<a class="gs-item is-goal${spot ? ` is-spotlight spot-${spot.id}` : ""}${alert.fresh ? " is-new" : ""}" href="live.html"
       title="${escapeHtml(alert.homeName + " v " + alert.awayName)}">
       <span class="gs-tag">${escapeHtml(t("goalAlert"))}</span>
       <b>${escapeHtml(alert.homeName)} ${alert.homeScore} \u2013 ${alert.awayScore} ${escapeHtml(alert.awayName)}</b>
@@ -48,7 +49,8 @@ function alertItemHtml(alert) {
 
 function liveItemHtml(match) {
   const comp = competitionById(match.compId);
-  return `<a class="gs-item" href="live.html"
+  const spot = spotlightFor(match.home) || spotlightFor(match.away);
+  return `<a class="gs-item${spot ? ` is-spotlight spot-${spot.id}` : ""}" href="live.html"
       title="${escapeHtml(match.home.name + " v " + match.away.name + " \u00B7 " + tickerMinute(match))}">
       ${comp ? `<span class="gs-comp">${escapeHtml(comp.short)}</span>` : ""}
       <b>${escapeHtml(match.home.short)} ${match.score.home} \u2013 ${match.score.away} ${escapeHtml(match.away.short)}</b>

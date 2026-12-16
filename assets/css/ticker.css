@@ -104,6 +104,16 @@
   background: color-mix(in srgb, var(--brand-2) 12%, var(--surface-2));
 }
 
+/* Barcelona and Maghreb de Fès keep their colours in the ticker too. */
+.gs-item.is-spotlight {
+  border-color: var(--spot);
+  background: var(--spot-soft);
+}
+
+.gs-item.is-spotlight b {
+  color: var(--spot-ink);
+}
+
 .gs-tag {
   padding: 2px 5px;
   border-radius: 4px;

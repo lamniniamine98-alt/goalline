@@ -135,6 +135,7 @@ function teamFrom(team) {
   return {
     name,
     short,
+    slug: (team && team.nameForURL) || "",
     color: light ? (team && team.awayColor) || "#334155" : team.color,
     stadium: "",
     providerId: team ? team.id : null,
@@ -144,6 +145,48 @@ function teamFrom(team) {
 
 function scoreOrNull(value) {
   return typeof value === "number" && value >= 0 ? value : null;
+}
+
+/* Two clubs people always look for get their own colours in the lists so
+   their matches stand out from the rest. Matching uses the provider slug
+   (with the readable name as a fallback) so similar names never collide. */
+const SPOTLIGHT_TEAMS = [
+  {
+    id: "barca",
+    slugs: ["barcelona"],
+    names: ["fc barcelona", "barcelona"]
+  },
+  {
+    id: "mas",
+    slugs: ["maghreb-fes", "maghreb-fez", "moghreb-fes"],
+    names: [
+      "maghreb fes",
+      "maghreb as de fes",
+      "maghreb de fes",
+      "moghreb fes",
+      "moghreb de fes",
+      "mas fes"
+    ]
+  }
+];
+
+function teamKey(name) {
+  return String(name || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/* Accepts a team object or a plain team name. */
+function spotlightFor(team) {
+  if (!team) return null;
+  const slug = String(typeof team === "string" ? "" : team.slug || "").toLowerCase();
+  const name = teamKey(typeof team === "string" ? team : team.name);
+  return SPOTLIGHT_TEAMS.find(
+    (spot) => spot.slugs.includes(slug) || spot.names.includes(name)
+  ) || null;
 }
 
 function statusOf(game) {

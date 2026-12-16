@@ -217,21 +217,24 @@ function matchesFilter(match) {
 function matchRowHtml(match) {
   const isLive = statusGroup(match) === "live";
   const favourite = live.favourites.has(match.id);
+  const homeSpot = spotlightFor(match.home);
+  const awaySpot = spotlightFor(match.away);
+  const spot = homeSpot || awaySpot;
   const label = escapeHtml(match.home.name + " v " + match.away.name);
   const flashedAt = live.goalFlash.get(match.id);
   const justScored = flashedAt && Date.now() - flashedAt < LIVE_GOAL_FLASH_MS;
 
-  return `<div class="match${isLive ? " is-live" : ""}${justScored ? " just-scored" : ""}" data-id="${escapeHtml(match.id)}" data-status="${match.status}">
+  return `<div class="match${isLive ? " is-live" : ""}${justScored ? " just-scored" : ""}${spot ? ` is-spotlight spot-${spot.id}` : ""}" data-id="${escapeHtml(match.id)}" data-status="${match.status}">
     <div class="match-head">
       <button class="match-row" type="button" aria-expanded="false">
         <span class="m-status">${statusHtml(match)}</span>
-        <span class="team home">
+        <span class="team home${homeSpot ? " is-spot" : ""}">
           <span class="team-name">${escapeHtml(match.home.name)}</span>
           <span class="team-abbr">${escapeHtml(match.home.short)}</span>
           ${crestHtml(match.home)}
         </span>
         <span class="score${match.status === "upcoming" ? " vs" : ""}">${scoreHtml(match)}</span>
-        <span class="team away">
+        <span class="team away${awaySpot ? " is-spot" : ""}">
           ${crestHtml(match.away)}
           <span class="team-name">${escapeHtml(match.away.name)}</span>
           <span class="team-abbr">${escapeHtml(match.away.short)}</span>

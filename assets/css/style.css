@@ -37,6 +37,32 @@
   --live: #d92338;
 }
 
+/* Two clubs get their own colours wherever their matches appear, so their
+   rows stand out from everything else in the lists. */
+.spot-barca {
+  --spot: #c9184a;
+  --spot-ink: #ff8fb3;
+  --spot-soft: color-mix(in srgb, #c9184a 22%, var(--surface));
+}
+
+.spot-mas {
+  --spot: #eab308;
+  --spot-ink: #fde047;
+  --spot-soft: color-mix(in srgb, #eab308 16%, var(--surface));
+}
+
+[data-theme="light"] .spot-barca {
+  --spot: #a50044;
+  --spot-ink: #9f1239;
+  --spot-soft: #fdf2f6;
+}
+
+[data-theme="light"] .spot-mas {
+  --spot: #ca8a04;
+  --spot-ink: #854d0e;
+  --spot-soft: #fef9e7;
+}
+
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
